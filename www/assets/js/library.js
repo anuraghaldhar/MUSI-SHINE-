@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js?v=15';
+import { CONFIG } from './config.js?v=14';
 
 /**
  * Music library powered by the JioSaavn API (sunoapi).

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0b14">
-<title>MusiShine - Music Streaming Platform</title>
+<meta name="theme-color" content="#171426">
+<title>Musi Shine - Feel the Music</title>
 <meta name="description" content="MusiShine is a modern music streaming experience designed around discovery, Instagram viral trends, personalized radio, and smooth listening.">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="preload" as="image" href="assets/img/logo.png">
@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MusiShine"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/musishine.css?v=15">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/musishine.css?v=14">
 <style>
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:6px;background:radial-gradient(circle at 50% 38%,#2c0f7a 0,#170a3a 55%,#0d0b14 100%);color:#fff;font-family:Inter,system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
@@ -31,9 +31,10 @@
 @keyframes spEq{0%,100%{height:5px}50%{height:22px}}
 @media(prefers-reduced-motion:reduce){#splash *,#splash *::before{animation:none!important}}
 </style>
+<link rel="stylesheet" href="assets/css/shine.css?v=15">
 </head>
 <body>
-<div id="splash" role="status" aria-label="Loading MusiShine"><div class="sp__art"><img src="assets/img/logo.png" width="132" height="132" alt=""></div><div class="sp__word">MusiShine</div><div class="sp__tag">Music Streaming Platform</div><div class="sp__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<div id="splash" role="status" aria-label="Loading MusiShine"><div class="sp__art"><img src="assets/img/logo.png" width="132" height="132" alt=""></div><div class="sp__word">Musi Shine</div><div class="sp__tag">Feel the Music</div><div class="sp__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
 <script>(function(){var t=performance.now(),d=0;window.msReady=function(){if(d)return;d=1;setTimeout(function(){var e=document.getElementById('splash');if(!e)return;e.classList.add('out');setTimeout(function(){e.remove()},450)},Math.max(0,550-(performance.now()-t)))};setTimeout(window.msReady,3500)})();</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/></symbol>
@@ -76,8 +77,8 @@
 <section class="welcome" id="welcome" aria-labelledby="wTitle" hidden>
   <div class="welcome__card">
     <svg class="welcome__logo" aria-hidden="true"><use href="#i-logo"/></svg>
-    <h1 id="wTitle" class="brand-word">MusiShine</h1>
-    <p class="welcome__tag">Music Streaming Platform</p>
+    <h1 id="wTitle" class="brand-word">Musi Shine</h1>
+    <p class="welcome__tag">Feel the Music</p>
     <p class="welcome__sub">Trending Reels, smart taste radio &amp; smooth playback.</p>
     <button class="btn btn--google" type="button" data-signin><svg aria-hidden="true"><use href="#i-google"/></svg>Continue with Google</button>
     <p class="welcome__or">or</p>
@@ -88,10 +89,11 @@
 
 <div class="app" id="app" hidden>
   <aside class="side" id="side" aria-label="Sidebar">
-    <a class="logo" href="#/home" aria-label="MusiShine home"><svg aria-hidden="true"><use href="#i-logo"/></svg><span class="brand-word">MusiShine</span></a>
+    <a class="logo" href="#/home" aria-label="MusiShine home"><svg aria-hidden="true"><use href="#i-logo"/></svg><span class="brand-word">Musi Shine</span></a>
     <nav class="side__nav" aria-label="Main">
       <a href="#/home" data-r="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
-      <a href="#/search" data-r="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span>Search</span></a>
+      <a href="#/explore" data-r="explore"><svg aria-hidden="true"><use href="#i-spark"/></svg><span>Explore</span></a>
+    <a href="#/search" data-r="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span>Search</span></a>
       <a href="#/library" data-r="library"><svg aria-hidden="true"><use href="#i-lib"/></svg><span>Library</span></a>
       <p class="side__h"><span>Your Library</span></p>
       <a href="#/liked" data-r="liked"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Liked Songs</span></a>
@@ -145,6 +147,7 @@
 
   <nav class="tabs" aria-label="Main">
     <a href="#/home" data-r="home"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+    <a href="#/explore" data-r="explore"><svg aria-hidden="true"><use href="#i-spark"/></svg>Explore</a>
     <a href="#/search" data-r="search"><svg aria-hidden="true"><use href="#i-search"/></svg>Search</a>
     <a href="#/library" data-r="library"><svg aria-hidden="true"><use href="#i-lib"/></svg>Library</a>
     <a href="#/profile" data-r="profile"><svg aria-hidden="true"><use href="#i-user"/></svg>Profile</a>
@@ -157,7 +160,7 @@
   <div class="np__in">
     <header class="np__top">
       <button class="ctl" type="button" id="npClose" aria-label="Close Now Playing"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
-      <div class="np__lbl"><small id="npSource">Now Playing</small><b class="brand-word">MusiShine</b></div>
+      <div class="np__lbl"><small id="npSource">Now Playing</small><b class="brand-word">Musi Shine</b></div>
       <button class="ctl" type="button" id="npQ" aria-label="Open queue"><svg aria-hidden="true"><use href="#i-queue"/></svg></button>
     </header>
     <div class="np__stage"><div class="np__artwrap"><img class="np__art" id="npArt" alt="" width="360" height="360"></div></div>

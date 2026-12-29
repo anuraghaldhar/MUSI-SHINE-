@@ -1,0 +1,56 @@
+/* Musi Shine theme: loaded after musishine.css. Delete the <link> to revert the look. */
+:root{--v:#A78BFA;--p:#F9A8D4;--o:#FDE68A;--ink:#29243B;--grad:linear-gradient(135deg,#C4B5FD,#F9A8D4);
+--bg:#171426;--surf:rgba(196,181,253,.08);--surf2:rgba(196,181,253,.16);--line:rgba(196,181,253,.16);--tx:#FFF9FC;--tx2:#BDB5D6;--r:22px;
+--font:'Nunito',system-ui,sans-serif;--head:'Poppins','Nunito',sans-serif}
+:root[data-theme=light]{--bg:#FFF9FC;--surf:#fff;--surf2:#F3EEFF;--line:#EBE3FA;--tx:#29243B;--tx2:#655E80}
+body{font-size:15px}
+body::before{background:radial-gradient(55% 40% at 8% 0,rgba(167,139,250,.2),transparent),radial-gradient(40% 35% at 100% 10%,rgba(249,168,212,.18),transparent)}
+h1,h2,h1.pg,h2.sec,.logo span{font-family:var(--head);letter-spacing:-.015em}
+:focus-visible{outline-color:#7C5CE0}
+.brand-word{background:linear-gradient(100deg,#8B6CF0,#E0609F);-webkit-background-clip:text;background-clip:text}
+.btn--pri,.play,.card__play,.qp__play,.qp__badge,.avatar,.socials a:hover{background:var(--grad);color:var(--ink)}
+.play,.btn--pri{box-shadow:0 10px 24px -10px #A78BFA}
+:root[data-theme=light] :is(.card,.qp,.panelbox,.chip){box-shadow:0 8px 22px -16px rgba(110,80,190,.45)}
+:root[data-theme=light] .side{background:#F7F2FF}
+.side a.on{background:var(--grad);color:var(--ink);box-shadow:none}
+.chip.on,.qp.cur{background:rgba(167,139,250,.28);border-color:var(--v)}
+.like[aria-pressed=true],.tabs a.on svg{color:#EC6FB0}
+.range{background:linear-gradient(90deg,#A78BFA var(--p0,0%),var(--surf2) var(--p0,0%))}
+.card__img{border-radius:18px}.card--artist .card__img{border-radius:50%}
+:root[data-theme=light] .player{background:rgba(255,255,255,.92)}
+.player{background:rgba(32,27,52,.94)}
+.hero{background:linear-gradient(135deg,rgba(167,139,250,.3),rgba(249,168,212,.22));border-radius:28px}
+
+/* welcome banner */
+.brandhero{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:var(--grad);color:var(--ink);border:0;border-radius:32px;padding:24px}
+.brandhero__txt{flex:1;min-width:190px}
+.brandhero h1{font-size:clamp(24px,5vw,40px);line-height:1.15}
+.brandhero p{font-weight:700;margin:4px 0 12px}
+.brandhero .sec__act{background:#fff;color:var(--ink)}
+.brandhero__by{color:var(--ink);background:rgba(255,255,255,.55);margin-left:8px}
+.brandhero__by b{color:var(--ink)}
+.mascot{width:clamp(90px,22vw,150px);height:auto;animation:float 4s ease-in-out infinite}
+.mascot .n{animation:float 3s ease-in-out -1.5s infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+
+/* mood cards */
+.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.mood{min-height:96px;padding:14px;border-radius:22px;background:var(--c);color:#29243B;text-align:left;font:600 16px var(--head);display:flex;align-items:flex-end;justify-content:space-between;transition:transform .2s}
+.mood:hover{transform:translateY(-3px) rotate(-1deg)}.mood:active{transform:scale(.97)}
+.mood i{font-style:normal;font-size:28px;align-self:flex-start}
+
+/* full-screen player */
+.np__bg{opacity:.7}
+.np::after{background:linear-gradient(180deg,transparent,var(--bg) 92%)}
+.np__art{border-radius:36px}
+.np__artwrap::before{border-radius:40px;opacity:.6}
+.play--big{width:76px;height:76px}
+
+html #splash{background:radial-gradient(circle at 50% 38%,#FDEBF6,#EDE7FF 60%,#FFF9FC);color:#29243B;font-family:'Poppins',sans-serif}
+html #splash .sp__tag{color:#655E80;letter-spacing:0}
+
+@media(max-width:760px){
+.tabs{grid-template-columns:repeat(5,1fr);border-radius:24px 24px 0 0}
+.player{border-radius:22px}
+.brandhero{padding:18px}
+}

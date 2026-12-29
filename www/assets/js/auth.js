@@ -1,6 +1,6 @@
 // Firebase Auth (Google) + Firestore sync. Inactive until CONFIG.firebase.apiKey is set in config.js.
 // The firebase config is public by design; data is protected by Firestore security rules (users/{uid}).
-import { CONFIG } from './config.js?v=15';
+import { CONFIG } from './config.js?v=14';
 const V = '10.14.1', B = `https://www.gstatic.com/firebasejs/${V}/`;
 let fb = null, fsp = null;
 export const authReady = () => !!(CONFIG.firebase && CONFIG.firebase.apiKey);

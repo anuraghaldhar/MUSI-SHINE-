@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=15';
-import { $, fmtTime, escapeHtml as E } from './utils.js?v=15';
-import { loadLibrary, fetchInstaViral, searchAll, openEntity, warmUp, clearUrlCache } from './library.js?v=15';
-import { Player } from './player.js?v=15';
-import { Boost } from './boost.js?v=15';
-import { TasteEngine } from './taste.js?v=15';
-import * as auth from './auth.js?v=15';
+import { CONFIG } from './config.js?v=14';
+import { $, fmtTime, escapeHtml as E } from './utils.js?v=14';
+import { loadLibrary, fetchInstaViral, searchAll, openEntity, warmUp, clearUrlCache } from './library.js?v=14';
+import { Player } from './player.js?v=14';
+import { Boost } from './boost.js?v=14';
+import { TasteEngine } from './taste.js?v=14';
+import * as auth from './auth.js?v=14';
 
 /* ---------- storage & cloud sync ---------- */
 const LS = {
@@ -472,7 +472,7 @@ const V = $('view');
 function put(html, { transition = true } = {}) {
   const apply = () => { V.innerHTML = html; V.scrollTop = 0; };
   if (transition && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return document.startViewTransition(apply).updateCallbackDone.catch(()=>{});
+    document.startViewTransition(apply);
   } else {
     apply();
   }
@@ -481,26 +481,26 @@ function put(html, { transition = true } = {}) {
 /* ---------- pages ---------- */
 function greet() {
   const h = new Date().getHours();
-  const g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const g = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
   return `${g}${user ? ', ' + E(user.name.split(' ')[0]) : ''}`;
 }
 
 function homeHeroHtml() {
-  const tops = taste.topArtists(2);
-  const tastePills = tops.length
-    ? `<div class="taste-bar">${tops.map((a) => `<span class="taste-pill">${ic('spark')}For ${E(a.name)} fans</span>`).join('')}</div>`
-    : '';
-  return `<section class="brandhero" aria-label="Welcome to MusiShine">
-    <span class="brandhero__orb brandhero__orb--a" aria-hidden="true"></span>
-    <span class="brandhero__orb brandhero__orb--b" aria-hidden="true"></span>
-    <div class="brandhero__top"><svg class="brandhero__logo" aria-hidden="true"><use href="#i-logo"/></svg><span class="eq eq--lg" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-    <h1 class="brandhero__name">MusiShine</h1>
-    <p class="brandhero__line">${greet()} \u2022 Trending Reels &amp; music picked for your vibe</p>
-    ${tastePills}
-    <div class="brandhero__foot">
-      <a class="brandhero__by" href="#/developer"><img src="assets/img/developer.webp" alt="" width="34" height="34"><span>Developed by <b>Anurag Haldhar</b></span></a>
+  return `<section class="brandhero" aria-label="Welcome to Musi Shine">
+    <div class="brandhero__txt">
+      <h1>${greet()}</h1>
+      <p>Feel the music. Your picks are ready.</p>
       <button class="sec__act" type="button" data-quickradio>${ic('radio')} Taste Radio</button>
+      <a class="brandhero__by" href="#/developer"><img src="assets/img/developer.webp" alt="" width="34" height="34"><span>by <b>Anurag Haldhar</b></span></a>
     </div>
+    <svg class="mascot" viewBox="0 0 140 130" aria-hidden="true">
+      <circle cx="68" cy="74" r="44" fill="#FFF9FC"/>
+      <path d="M22 76a46 46 0 0 1 92 0" fill="none" stroke="#29243B" stroke-width="7" stroke-linecap="round"/>
+      <rect x="14" y="64" width="18" height="34" rx="9" fill="#A78BFA"/><rect x="104" y="64" width="18" height="34" rx="9" fill="#A78BFA"/>
+      <path d="M48 72q6-8 12 0M76 72q6-8 12 0M56 88q12 13 24 0" fill="none" stroke="#29243B" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="47" cy="86" r="6" fill="#F9A8D4"/><circle cx="89" cy="86" r="6" fill="#F9A8D4"/>
+      <text class="n" x="112" y="30" font-size="28" fill="#29243B">&#9835;</text><path d="M24 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FDE68A"/>
+    </svg>
   </section>`;
 }
 
@@ -512,11 +512,12 @@ const VIRAL_TABS = [
 ];
 
 async function loadViralSection(myToken) {
-  const b0 = $('qpGrid'); if (b0) b0.innerHTML = '<div class="sk sk--row"></div>'.repeat(6);
+  const box = $('qpGrid');
+  if (!box) return;
+  box.innerHTML = '<div class="sk sk--row"></div>'.repeat(6);
   let items = [];
   try { items = await fetchInstaViral(viralCat); } catch { /* ignore */ }
   if (myToken !== token) return;
-  const box = $('qpGrid'); if (!box) return;
   if (!items.length) {
     box.innerHTML = state('Couldn\u2019t load Reels viral songs', 'Check your connection and tap retry.', retry);
     return;
@@ -559,7 +560,7 @@ async function home() {
   for (const [id, t] of HOME_SECTIONS) {
     h += `<section id="h-${id}"><h2 class="sec">${E(t)}</h2>${skel()}</section>`;
   }
-  await put(h);
+  put(h);
 
   // Load Instagram Viral Quick Picks + all personalized shelves concurrently
   loadViralSection(my);
@@ -589,7 +590,7 @@ function searchDiscoveryHtml() {
     out += `<div class="sblock"><div class="sblock__h">Recent searches <button class="sec__act" type="button" data-clrsrch>Clear</button></div><div class="chips">${rec.map((q) => `<button class="chip" type="button" data-sq="${E(q)}">${ic('clock')}${E(q)}<span class="chip__x" data-rmsq="${E(q)}" aria-label="Remove">\u00d7</span></button>`).join('')}</div></div>`;
   }
   out += `<div class="sblock"><div class="sblock__h">Trending on Reels &amp; India</div><div class="chips">${(CONFIG.trendingSearches || []).map((q) => `<button class="chip" type="button" data-sq="${E(q)}">${ic('fire')}${E(q)}</button>`).join('')}</div></div>`;
-  return out;
+  return out + `<div class="sblock"><div class="sblock__h">Moods</div>${moodsHtml()}</div>`;
 }
 
 async function runLiveSearch(q, kind, myToken) {
@@ -687,7 +688,7 @@ function library() {
 
 function songsPage(title, list, empty, sub) {
   pageList = list;
-  put(list.length ? hero(list[0].artwork, title, sub) + `<div style="height:14px"></div>${rows(list)}` : `<h1 class="pg">${E(title)}</h1>${state(empty[0], empty[1])}`);
+  put(list.length ? hero(list[0].artwork, title, sub) + `${playBar(list)}${rows(list)}` : `<h1 class="pg">${E(title)}</h1>${state(empty[0], empty[1])}`);
   markCur();
 }
 const liked = () => songsPage('Liked Songs', likes, ['Your library is waiting for its first song.', 'Tap the heart on any song to save it here.'], `${likes.length} songs`);
@@ -720,7 +721,7 @@ function plPage(id) {
   pageList = p.tracks;
   put((p.tracks.length ? hero(p.tracks[0].artwork, p.name, `${p.tracks.length} songs`) : `<h1 class="pg">${E(p.name)}</h1>`) +
     `<div class="chips" style="margin-top:14px"><button class="chip" type="button" data-rename="${E(id)}">Rename</button><button class="chip" type="button" data-delpl="${E(id)}">Delete</button></div>` +
-    (p.tracks.length ? rows(p.tracks, { rm: true }) : state('Add some music and make it yours.', 'Use + on any song to add it here.')));
+    (p.tracks.length ? playBar(p.tracks) + rows(p.tracks, { rm: true }) : state('Add some music and make it yours.', 'Use + on any song to add it here.')));
   markCur();
 }
 
@@ -733,13 +734,13 @@ async function detail(src) {
     if (my !== token) return;
     pageList = list;
     const label = it.kind === 'artist' ? 'Artist' : it.kind === 'album' ? 'Album' : 'Playlist';
-    put(hero(it.artwork, it.title, label, it.kind === 'artist' ? 'hero--artist' : '') + `<h2 class="sec">${it.kind === 'artist' ? 'Popular songs' : 'Tracks'}</h2>` + (list.length ? rows(list) : state('No music found', 'This item has no songs yet.')));
+    put(hero(it.artwork, it.title, label, it.kind === 'artist' ? 'hero--artist' : '') + `<h2 class="sec">${it.kind === 'artist' ? 'Popular songs' : 'Tracks'}</h2>` + (list.length ? playBar(list) + rows(list) : state('No music found', 'This item has no songs yet.')));
     markCur();
   } catch { if (my === token) put(state('Something went wrong.', 'We couldn\u2019t open this page.', retry)); }
 }
 
 function settings() {
-  const th = LS.get('theme', 'dark'), q = CONFIG.quality;
+  const th = LS.get('theme', 'light'), q = CONFIG.quality;
   const chips = (name, vals, cur) => `<div class="chips">${vals.map((v) => `<button class="chip${v === cur ? ' on' : ''}" type="button" data-set="${name}:${v}" aria-pressed="${v === cur}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>`;
   put(`<h1 class="pg">Settings</h1>
   <div class="panelbox"><h2>Account</h2><p class="muted">${user ? E(user.email) : 'Guest mode. Data stays on this device.'}</p>${user ? '<button class="chip" type="button" style="margin-top:8px" data-logout>Log out</button>' : `<button class="btn btn--google" style="width:auto;margin-top:8px" type="button" data-signin>${ic('google')}Continue with Google</button>`}</div>
@@ -779,9 +780,28 @@ function profile() {
   <div class="chips"><a class="chip" href="#/settings">${ic('gear')}Settings</a>${user ? '<button class="chip" type="button" data-logout>Log out</button>' : ''}</div>`);
 }
 
+/* ---------- explore + play all ---------- */
+const MOODS = [['Romantic','\u{1F495}','#F9A8D4','romantic hindi songs'],['Chill','\u2601\uFE0F','#C4B5FD','lofi chill hindi'],['Party','\u{1F389}','#FDE68A','party songs'],['Sad','\u{1F327}\uFE0F','#BFDBFE','sad hindi songs'],['Workout','\u26A1','#FDBA9B','workout songs'],['Punjabi','\u{1F941}','#BBF7D0','punjabi hits'],['Devotional','\u{1FA94}','#FED7AA','bhakti songs'],['Retro','\u{1F4FB}','#DDD6FE','90s hindi hits']];
+const moodsHtml = () => `<div class="moods">${MOODS.map(([n, e, c, q]) => `<button class="mood" type="button" style="--c:${c}" data-sq="${q}">${n}<i aria-hidden="true">${e}</i></button>`).join('')}</div>`;
+function explore() { put(`<h1 class="pg">Explore by mood</h1>${moodsHtml()}`); }
+function playBar(list) {
+  if (!list.length) return '';
+  const d = list.map((t) => Number(player.durationOf(t)) || 0);
+  const mins = d.every(Boolean) ? `, ${Math.round(d.reduce((a, b) => a + b, 0) / 60)} min` : '';
+  return `<div class="chips" style="margin-top:14px;align-items:center"><button class="btn btn--pri" type="button" data-all="play">${ic('play')}Play all</button><button class="btn chip" type="button" data-all="shuffle">${ic('shuffle')}Shuffle</button><span class="muted">${list.length} songs${mins}</span></div>`;
+}
+$('view').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-all]');
+  const r = b ? [...$('view').querySelectorAll('.row__main')] : [];
+  if (!r.length) return;
+  const mix = b.dataset.all === 'shuffle', s = $('shuf');
+  if ((s.getAttribute('aria-pressed') === 'true') !== mix) s.click();
+  r[mix ? Math.floor(Math.random() * r.length) : 0].click();
+});
+
 /* ---------- router ---------- */
 function setTheme() {
-  const t = LS.get('theme', 'dark');
+  const t = LS.get('theme', 'light');
   const r = t === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
   document.documentElement.dataset.theme = r;
 }
@@ -800,7 +820,7 @@ function route() {
   });
   const q = new URLSearchParams(qs).get('q') || '';
   if (key !== 'search' && searchAbort) { searchAbort.abort(); searchAbort = null; }
-  ({ home, library, liked, recent: recentPage, queue: queuePage, playlists, settings, about, developer, profile,
+  ({ home, explore, library, liked, recent: recentPage, queue: queuePage, playlists, settings, about, developer, profile,
     search: () => search(q), pl: () => plPage(decodeURIComponent(arg || '')), open: () => detail(decodeURIComponent(path.slice(5))) }[key] || home)();
 }
 addEventListener('hashchange', route);
