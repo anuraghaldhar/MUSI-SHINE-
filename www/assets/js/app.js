@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js?v=14';
-import { $, fmtTime, escapeHtml as E } from './utils.js?v=14';
-import { loadLibrary, fetchInstaViral, searchAll, openEntity, warmUp, clearUrlCache } from './library.js?v=14';
-import { Player } from './player.js?v=14';
-import { Boost } from './boost.js?v=14';
-import { TasteEngine } from './taste.js?v=14';
-import * as auth from './auth.js?v=14';
+import { CONFIG } from './config.js?v=15';
+import { $, fmtTime, escapeHtml as E } from './utils.js?v=15';
+import { loadLibrary, fetchInstaViral, searchAll, openEntity, warmUp, clearUrlCache } from './library.js?v=15';
+import { Player } from './player.js?v=15';
+import { Boost } from './boost.js?v=15';
+import { TasteEngine } from './taste.js?v=15';
+import * as auth from './auth.js?v=15';
 
 /* ---------- storage & cloud sync ---------- */
 const LS = {
@@ -472,7 +472,7 @@ const V = $('view');
 function put(html, { transition = true } = {}) {
   const apply = () => { V.innerHTML = html; V.scrollTop = 0; };
   if (transition && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.startViewTransition(apply);
+    return document.startViewTransition(apply).updateCallbackDone.catch(()=>{});
   } else {
     apply();
   }
@@ -512,12 +512,11 @@ const VIRAL_TABS = [
 ];
 
 async function loadViralSection(myToken) {
-  const box = $('qpGrid');
-  if (!box) return;
-  box.innerHTML = '<div class="sk sk--row"></div>'.repeat(6);
+  const b0 = $('qpGrid'); if (b0) b0.innerHTML = '<div class="sk sk--row"></div>'.repeat(6);
   let items = [];
   try { items = await fetchInstaViral(viralCat); } catch { /* ignore */ }
   if (myToken !== token) return;
+  const box = $('qpGrid'); if (!box) return;
   if (!items.length) {
     box.innerHTML = state('Couldn\u2019t load Reels viral songs', 'Check your connection and tap retry.', retry);
     return;
@@ -560,7 +559,7 @@ async function home() {
   for (const [id, t] of HOME_SECTIONS) {
     h += `<section id="h-${id}"><h2 class="sec">${E(t)}</h2>${skel()}</section>`;
   }
-  put(h);
+  await put(h);
 
   // Load Instagram Viral Quick Picks + all personalized shelves concurrently
   loadViralSection(my);
