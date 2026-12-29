@@ -31,7 +31,7 @@
 @keyframes spEq{0%,100%{height:5px}50%{height:22px}}
 @media(prefers-reduced-motion:reduce){#splash *,#splash *::before{animation:none!important}}
 </style>
-<link rel="stylesheet" href="assets/css/shine.css?v=15">
+<link rel="stylesheet" href="assets/css/shine.css?v=16">
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading MusiShine"><div class="sp__art"><img src="assets/img/logo.png" width="132" height="132" alt=""></div><div class="sp__word">Musi Shine</div><div class="sp__tag">Feel the Music</div><div class="sp__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
@@ -175,7 +175,8 @@
       <button class="ctl" type="button" id="npRep" aria-label="Repeat" aria-pressed="false"><svg aria-hidden="true"><use href="#i-repeat"/></svg></button>
     </div>
     <div class="np__more" id="npExtras">
-      <button class="np__pill" type="button" id="npRadio" title="Queue similar songs"><svg aria-hidden="true"><use href="#i-radio"/></svg><span>Similar</span></button>
+      <button class="np__pill" type="button" id="npLyrics"><svg aria-hidden="true"><use href="#i-list"/></svg><span>Lyrics</span></button>
+ <button class="np__pill" type="button" id="npRadio" title="Queue similar songs"><svg aria-hidden="true"><use href="#i-radio"/></svg><span>Similar</span></button>
       <button class="np__pill" type="button" id="npAuto" aria-pressed="true" title="Smart Autoplay"><svg aria-hidden="true"><use href="#i-spark"/></svg><span>Autoplay</span></button>
       <button class="np__pill" type="button" id="npSpeed" title="Playback speed"><span>1x</span></button>
       <button class="np__pill" type="button" id="npSleep" title="Sleep timer"><svg aria-hidden="true"><use href="#i-clock"/></svg><span id="npSleepTxt">Timer</span></button>
@@ -189,7 +190,8 @@
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#0d0b14;color:#fff">MusiShine needs JavaScript to play music.</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 <script src="assets/js/native-media.js"></script>
-<script type="module" src="assets/js/app.js?v=15"></script>
+<script src="assets/js/lyrics.js?v=16"></script>
+<script type="module" src="assets/js/app.js?v=16"></script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>

@@ -54,3 +54,16 @@ html #splash .sp__tag{color:#655E80;letter-spacing:0}
 .player{border-radius:22px}
 .brandhero{padding:18px}
 }
+
+/* lyrics sheet */
+.lyr{margin:auto;width:min(480px,94vw);max-height:80vh;padding:0 20px 20px;border:1px solid var(--line);border-radius:28px;background:var(--bg);color:var(--tx)}
+.lyr::backdrop{background:rgba(23,20,38,.6)}
+.lyr form{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;background:var(--bg)}
+.lyr p{white-space:pre-wrap;line-height:2;text-align:center}
+.np__more{justify-content:flex-start}
+
+/* banner buttons stack cleanly; no grey scrollbars on phones */
+.brandhero__txt{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.brandhero h1,.brandhero p{margin:0}
+.brandhero__by{margin-left:0}
+@media(max-width:760px){.shelf{scrollbar-width:none}.shelf::-webkit-scrollbar{display:none}}

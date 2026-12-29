@@ -472,10 +472,10 @@ const V = $('view');
 function put(html, { transition = true } = {}) {
   const apply = () => { V.innerHTML = html; V.scrollTop = 0; };
   if (transition && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.startViewTransition(apply);
-  } else {
-    apply();
+    return document.startViewTransition(apply).updateCallbackDone;
   }
+  apply();
+  return Promise.resolve();
 }
 
 /* ---------- pages ---------- */
@@ -560,7 +560,8 @@ async function home() {
   for (const [id, t] of HOME_SECTIONS) {
     h += `<section id="h-${id}"><h2 class="sec">${E(t)}</h2>${skel()}</section>`;
   }
-  put(h);
+  await put(h); // wait until the page is on screen before filling it
+  if (my !== token) return;
 
   // Load Instagram Viral Quick Picks + all personalized shelves concurrently
   loadViralSection(my);
