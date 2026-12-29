@@ -1,4 +1,5 @@
-import { CONFIG } from './config.js?v=14';
+import { CONFIG } from './config.js?v=33';
+import { CURATED } from './curated.js?v=27';
 
 /**
  * Music library powered by the JioSaavn API (sunoapi).
@@ -198,37 +199,35 @@ const viralCache = new Map();
 const VIRAL_TTL = 15 * 60 * 1000;
 
 export async function fetchInstaViral(category = 'all') {
-  const hit = viralCache.get(category);
+  const hit = viralCache.get(category); // memory only, so a refresh gets a new mix
   if (hit && Date.now() - hit.at < VIRAL_TTL) return hit.items;
 
-  const seeds = (CONFIG.instaViral && CONFIG.instaViral[category]) || CONFIG.instaViral.all || [];
-  const results = await Promise.all(
-    seeds.map((q) =>
-      api('/search/songs', { query: q, limit: 1 }, 9000)
-        .then((d) => listFrom(d)[0] || null)
-        .catch(() => null)
-    )
-  );
-  let tracks = finalize(results.filter(Boolean), (raw) => mapTrack(raw, { viral: true, viralCat: category }));
+  const pools = {
+    hindi: ['trending hindi songs 2026', 'new hindi songs 2026', 'viral hindi songs', 'latest bollywood hits', 'hindi indie trending'],
+    punjabi: ['trending punjabi songs 2026', 'new punjabi songs 2026', 'viral punjabi songs', 'latest punjabi hits'],
+    global: ['trending english songs 2026', 'global top hits 2026', 'viral pop songs', 'new english songs 2026'],
+  };
+  const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
+  // mostly songs from the curated list, plus one live trend search
+  const list = CURATED[category] || Object.values(CURATED).flat();
+  const seeds = shuffle(list).slice(0, 14);
+  const [query] = shuffle(pools[category] || Object.values(pools).flat());
+  const found = await Promise.all([
+    ...seeds.map((q) => api('/search/songs', { query: q, limit: 1 }, 9000).then(listFrom).catch(() => [])),
+    api('/search/songs', { query, limit: 8 }, 9000).then(listFrom).catch(() => []),
+  ]);
 
-  // Top up with a live trending query if fewer than 8 resolved
-  if (tracks.length < 8) {
-    const fallbackQ = category === 'punjabi'
-      ? 'trending punjabi reels songs 2026'
-      : category === 'global'
-        ? 'viral instagram english songs 2026'
-        : 'instagram viral hindi reels songs 2026';
-    try {
-      const extra = finalize(listFrom(await api('/search/songs', { query: fallbackQ, limit: 10 }, 9000)), (raw) => mapTrack(raw, { viral: true, viralCat: category }));
-      const seen = new Set(tracks.map((t) => t.src));
-      for (const t of extra) {
-        if (!seen.has(t.src)) { seen.add(t.src); tracks.push(t); }
-      }
-    } catch { /* ignore */ }
-  }
-
-  tracks = tracks.slice(0, 12);
+  // skip what was shown on the last few refreshes
+  const KEY = 'ms.picks.' + category;
+  let shown = [];
+  try { shown = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+  const names = new Set();
+  const all = shuffle(finalize(found.flat(), (raw) => mapTrack(raw, { viral: true, viralCat: category })))
+    .filter((t) => { const k = t.title.toLowerCase(); if (names.has(k)) return false; names.add(k); return true; });
+  const unseen = all.filter((t) => !shown.includes(t.title.toLowerCase()));
+  const tracks = [...unseen, ...all.filter((t) => !unseen.includes(t))].slice(0, 12);
   tracks.forEach((t, i) => { t.id = i; });
+  try { localStorage.setItem(KEY, JSON.stringify([...tracks.slice(0, 8).map((t) => t.title.toLowerCase()), ...shown].slice(0, 60))); } catch {}
   if (tracks.length) viralCache.set(category, { items: tracks, at: Date.now() });
   return tracks;
 }

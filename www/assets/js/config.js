@@ -8,12 +8,7 @@ export const CONFIG = {
   home: { type: 'random', language: 'hi', limit: 40 },
 
   // Mixed into 'Made For You' when user has little/no listening history yet
-  randomQueries: [
-    'trending hindi songs 2026', 'arijit singh', 'punjabi hits 2026', 'anuv jain',
-    'karan aujla', 'diljit dosanjh', 'romantic hindi songs', 'shreya ghoshal',
-    'talwiinder', 'lofi hindi', 'party songs bollywood', 'english pop hits',
-    'a r rahman', 'atif aslam', 'sufi songs', '90s bollywood',
-  ],
+  randomQueries: ["Arijit Singh", "Karan Aujla", "Anuv Jain", "Aditya Rikhari", "Talwiinder", "Sidhu Moose Wala", "Banjaare", "Faheem Abdullah", "Seedhe Maut", "KR$NA", "Hanumankind", "Kushagra", "Navjot Ahuja", "Anirudh Ravichander", "The Weeknd"],
   randomMixes: 2,
 
   // Instagram Reels & Social Viral Quick Picks (resolved live via JioSaavn API)
@@ -61,18 +56,7 @@ export const CONFIG = {
   },
 
   // Trending search chips shown in Search page before typing
-  trendingSearches: [
-    'Bairan',
-    'Arz Kiya Hai',
-    'Gehra Hua',
-    'Karan Aujla',
-    'Shaky',
-    'Diljit Dosanjh',
-    'Saiyaara',
-    'Talwiinder',
-    'Arijit Singh',
-    'Sahiba',
-  ],
+  trendingSearches: ["Arijit Singh", "Karan Aujla", "Anuv Jain", "Aditya Rikhari", "Talwiinder", "Sidhu Moose Wala", "Banjaare", "Faheem Abdullah", "Seedhe Maut", "KR$NA", "Hanumankind", "Kushagra", "Navjot Ahuja", "Anirudh Ravichander", "The Weeknd"],
 
   quality: 'high',               // stream quality: 'low' | 'medium' | 'high'
   searchLimit: 18,               // results per search (API max is 25)

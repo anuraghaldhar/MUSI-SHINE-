@@ -29,6 +29,9 @@
     try { localStorage.setItem('ms-vinyl', v ? '1' : '0'); } catch {}
   });
 
+  // cassette reels under the cover
+  $('npArt').closest('.np__artwrap')?.insertAdjacentHTML('afterend', '<div class="tape" aria-hidden="true"><i></i><span>Side A</span><i></i></div>');
+
   // heart burst
   for (const id of ['pLike', 'npLike']) $(id).addEventListener('click', (e) => {
     const b = e.currentTarget, r = b.getBoundingClientRect();

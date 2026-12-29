@@ -3,9 +3,15 @@
   const $ = (id) => document.getElementById(id);
   const d = document.createElement('dialog');
   d.className = 'lyr';
-  d.innerHTML = `<header><div><b></b><small></small></div><button type="button" class="chip" data-x>Close</button></header>
+  const btn = (id, icon, label) => `<button type="button" data-go="${id}" aria-label="${label}"><svg><use href="#i-${icon}"/></svg></button>`;
+  d.innerHTML = `<img class="lyr__bg" alt="">
+    <header><button type="button" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div><small>Lyrics</small><strong>MusiShine</strong></div><button type="button" data-go="npQ" aria-label="Queue"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></header>
+    <section class="lyr__song"><img alt=""><div><b></b><small></small><time></time></div></section>
     <div class="lyr__body"></div>
-    <footer><button type="button" class="chip" data-off="-0.5">Lyrics later</button><button type="button" class="chip" data-play></button><button type="button" class="chip" data-off="0.5">Lyrics earlier</button></footer>`;
+    <p class="lyr__tag"></p>
+    <div class="tape" aria-hidden="true"><i></i><span>Side A</span><i></i></div>
+    <div class="lyr__seek"><input type="range" min="0" max="1000" value="0" aria-label="Seek"></div>
+    <div class="lyr__ctl">${btn('npShuf', 'shuffle', 'Shuffle')}${btn('npPrv', 'prev', 'Previous')}<button type="button" data-play></button>${btn('npNxt', 'next', 'Next')}${btn('npRep', 'repeat', 'Repeat')}</div>`;
   document.body.append(d);
   const q = (s) => d.querySelector(s), body = q('.lyr__body'), playBtn = q('[data-play]');
   let lines = [], cur = -1, asked = 0, offset = 0, touched = 0;
@@ -32,7 +38,9 @@
 
   async function load() {
     const me = ++asked, title = tidy($('npTitle').textContent), artist = $('npSub').textContent.split(/[,·]/)[0].trim();
-    q('b').textContent = title; q('small').textContent = artist;
+    q('.lyr__song b').textContent = title; q('.lyr__song small').textContent = $('npSub').textContent;
+    q('.lyr__song img').src = q('.lyr__bg').src = $('npArt').src;
+    q('.lyr__tag').textContent = '';
     lines = []; cur = -1; offset = 0; body.scrollTop = 0; d.classList.remove('synced');
     message('Loading lyrics…');
     try {
@@ -43,6 +51,7 @@
       if (!hit.syncedLyrics) return message(hit.plainLyrics);
       lines = parse(hit.syncedLyrics);
       d.classList.add('synced');
+      q('.lyr__tag').textContent = '✦ Lyrics synced';
       body.innerHTML = '';
       for (const l of lines) {
         const b = document.createElement('button');
@@ -53,13 +62,25 @@
     } catch { if (me === asked) message('Couldn’t load lyrics. Check your connection and open Lyrics again.'); }
   }
 
+  const seek = q('.lyr__seek input');
+  let dragging = false;
+  const fmt = (n) => (Number.isFinite(n) ? `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}` : '0:00');
+  seek.oninput = () => { dragging = true; };
+  seek.onchange = () => { dragging = false; const a = window.msAudio; if (a.duration) a.currentTime = (seek.value / 1000) * a.duration; };
+  d.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { if (b.dataset.go === 'npQ') d.close(); $(b.dataset.go).click(); }; });
+
   function tick() {
     if (!d.open) return;
     requestAnimationFrame(tick);
     const a = window.msAudio;
     if (!a) return;
-    const label = a.paused ? 'Play' : 'Pause';
-    if (playBtn.textContent !== label) playBtn.textContent = label;
+    const label = a.paused ? '▶' : '❚❚';
+    if (playBtn.textContent !== label) { playBtn.textContent = label; playBtn.setAttribute('aria-label', a.paused ? 'Play' : 'Pause'); }
+    d.classList.toggle('is-playing', !a.paused);
+    const time = `${fmt(a.currentTime)} / ${fmt(a.duration)}`;
+    q('time').textContent = time;
+    if (a.duration && !dragging) seek.value = (a.currentTime / a.duration) * 1000;
+    seek.style.setProperty('--p', `${seek.value / 10}%`);
     if (!lines.length) return;
     let i = -1;
     while (i + 1 < lines.length && lines[i + 1].t <= a.currentTime + offset + 0.2) i++;
@@ -70,7 +91,7 @@
       touched = touched && Date.now() - touched < 3000 ? touched : 0;
       if (!touched) {
         const el = els[Math.max(i, 0)];
-        body.scrollTo({ top: el.offsetTop - body.clientHeight * 0.4, behavior: 'smooth' });
+        body.scrollTo({ top: el.offsetTop - (body.clientHeight - el.offsetHeight) / 2, behavior: 'smooth' });
       }
     }
   }

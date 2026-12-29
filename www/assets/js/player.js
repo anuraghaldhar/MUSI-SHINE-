@@ -1,5 +1,5 @@
 import { shuffleInPlace } from './utils.js?v=14';
-import { resolveStream } from './library.js?v=14';
+import { resolveStream } from './library.js?v=33';
 
 const DUR_KEY = 'ms.durations.v1';
 

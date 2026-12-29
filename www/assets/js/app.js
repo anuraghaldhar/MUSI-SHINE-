@@ -1,9 +1,9 @@
-import { CONFIG } from './config.js?v=14';
+import { CONFIG } from './config.js?v=33';
 import { $, fmtTime, escapeHtml as E } from './utils.js?v=14';
-import { loadLibrary, fetchInstaViral, searchAll, openEntity, warmUp, clearUrlCache } from './library.js?v=14';
-import { Player } from './player.js?v=14';
+import { loadLibrary, fetchInstaViral, searchAll, openEntity, warmUp, clearUrlCache } from './library.js?v=33';
+import { Player } from './player.js?v=33';
 import { Boost } from './boost.js?v=14';
-import { TasteEngine } from './taste.js?v=20';
+import { TasteEngine } from './taste.js?v=33';
 import * as auth from './auth.js?v=14';
 
 /* ---------- storage & cloud sync ---------- */
@@ -108,7 +108,8 @@ if (!(window.Hls && window.Hls.isSupported())) boost.failed = true;
 audio.addEventListener('play', () => boost.resume());
 ['pointerup', 'keydown'].forEach((ev) => window.addEventListener(ev, () => boost.enable(), { capture: true, passive: true }));
 
-const initAutoplay = LS.get('autoplay', CONFIG.autoplay);
+let lastListened = '';
+const initAutoplay = LS.get('autoplay', true); // on unless the user turns it off
 const initCrossfade = LS.get('crossfade', CONFIG.crossfade);
 const player = new Player(audio, { fadeMs: CONFIG.fadeMs, crossfade: initCrossfade });
 player.autoplay = initAutoplay;
@@ -118,6 +119,15 @@ const startVol = Number.isFinite(sv) ? Math.min(Math.max(sv, 0), 1) : CONFIG.def
 player.setVolume(startVol);
 
 function playList(list, i) {
+  // from Search: play the chosen song, then same-mood songs instead of other versions of it
+  if (['search', 'home', 'explore'].includes(currentRouteKey()) && player.autoplay && list[i]) {
+    lastSearch = decodeURIComponent((currentRouteKey() === 'search' ? location.hash.split('q=')[1] || '' : '').split('&')[0]);
+    player.setTracks([list[i]]);
+    player.playIndex(0);
+    fillAutoplayQueue(list[i]);
+    return;
+  }
+  lastSearch = '';
   if (player.tracks !== list) player.setTracks(list);
   player.playIndex(i);
 }
@@ -134,6 +144,9 @@ for (const [s, c] of seeks) {
 }
 
 function uiTime() {
+  // count a song as listened after 30s, so skips do not steer the mix
+  const cur = player.current;
+  if (cur && audio.currentTime > 30 && cur.src !== lastListened) { lastListened = cur.src; taste.recordListen(cur); }
   if (dragging) return;
   const d = audio.duration, ok = Number.isFinite(d) && d > 0;
   const pct = ok ? Math.round((audio.currentTime / d) * 1000) : 0;
@@ -150,12 +163,12 @@ let suggest = null;
 function uiTrack() {
   const t = player.current, sg = !t && suggest ? suggest.list[suggest.i] : null;
   $('pTitle').textContent = t ? t.title : (sg ? sg.title : 'Pick a song');
-  $('pSub').textContent = t ? (t.group || 'MusiShine') : (sg ? 'Reels Viral \u00b7 ' + (sg.group || 'MusiShine') : 'MusiShine');
+  $('pSub').textContent = t ? (t.group || 'MusiShine') : (sg ? (sg.group || 'MusiShine') : 'MusiShine');
   $('pArt').src = (t && t.artwork) || (sg && sg.artwork) || DEF;
   $('npArt').src = (t && t.artwork) || DEF;
   $('npTitle').textContent = t ? t.title : '-';
   $('npSub').textContent = t ? t.group : '';
-  $('npSource').textContent = t && t.viral ? 'Trending on Reels' : (t && t.autoQueued ? 'Picked for your taste' : 'Now Playing');
+  $('npSource').textContent = t && t.viral ? 'Trending' : (t && t.autoQueued ? 'Picked for your taste' : 'Now Playing');
   $('npBg').style.backgroundImage = t && t.artwork ? `url("${t.artwork.replace(/"/g, '%22')}")` : 'none';
   document.title = t ? `${t.title} \u00b7 MusiShine` : 'MusiShine - Music Streaming Platform';
   uiLike(); uiTime(); markCur();
@@ -219,6 +232,7 @@ function markCur() {
 }
 
 /* ---------- smart autoplay radio ---------- */
+let lastSearch = '';
 async function fillAutoplayQueue(seedTrack, { playNow = false, notify = false } = {}) {
   if (autoFetching) return;
   autoFetching = true;
@@ -231,13 +245,14 @@ async function fillAutoplayQueue(seedTrack, { playNow = false, notify = false } 
       searchAll,
       excludeSrcs: exclude,
       limit: 12,
+      search: lastSearch,
       fallbackQueries: CONFIG.trendingSearches || [],
     });
     if (!recs.length) return;
     const prevLen = player.tracks.length;
     const added = player.appendTracks(recs);
     if (added > 0) {
-      if (notify) toast(`Added ${added} songs matching your taste`);
+      if (notify) null;
       if (playNow) player.playIndex(prevLen);
       if (currentRouteKey() === 'queue') queuePage();
     }
@@ -428,9 +443,8 @@ function quickGrid(items) {
       ${img(t.artwork)}
       <span class="qp__meta">
         <b>${E(t.title)}</b>
-        <small>${E(t.group || 'Trending on Reels')}</small>
+        <small>${E(t.group || 'Trending')}</small>
       </span>
-      ${t.viral ? `<span class="qp__badge">${ic('fire')}Reels</span>` : ''}
       <span class="qp__play">${ic('play')}</span>
     </button>`).join('')}</div>`;
 }
@@ -508,7 +522,7 @@ function homeHeroHtml() {
 
 const VIRAL_TABS = [
   ['all', 'All Viral'],
-  ['hindi', 'Hindi Reels'],
+  ['hindi', 'Hindi'],
   ['punjabi', 'Punjabi Beats'],
   ['global', 'Global Viral'],
 ];
@@ -521,7 +535,7 @@ async function loadViralSection(myToken) {
   try { items = await fetchInstaViral(viralCat); } catch { /* ignore */ }
   if (myToken !== token) return;
   if (!items.length) {
-    box.innerHTML = state('Couldn\u2019t load Reels viral songs', 'Check your connection and tap retry.', retry);
+    box.innerHTML = state('Couldn\u2019t load trending songs', 'Check your connection and tap retry.', retry);
     return;
   }
   if (!player.current) {
@@ -540,7 +554,8 @@ async function home() {
       taste.buildRecommendations(null, { searchAll, limit: 18, fallbackQueries: CONFIG.randomQueries })],
     ['trend', 'Trending Now in India', () => searchAll('songs', 'trending songs india 2026')],
     ['new', 'Fresh Releases', () => searchAll('songs', 'new hindi songs 2026')],
-    ['arts', 'Popular Artists', () => searchAll('artists', topArtist ? topArtist.name : 'arijit singh')],
+    ['arts', 'Popular Artists', async () => (await Promise.all(CONFIG.randomQueries.map((n) => searchAll('artists', n)
+      .then((l) => l.find((x) => String(x.title || x.name).toLowerCase() === n.toLowerCase()) || l[0]).catch(() => null)))).filter(Boolean)],
     ['pls', 'Trending Playlists', () => searchAll('playlists', 'top hits 2026')],
     ['rec', 'Late Night & Romantic Vibes', () => searchAll('songs', 'romantic hindi songs')],
   ];
@@ -549,7 +564,7 @@ async function home() {
   // Quick Picks: Instagram Viral & Reels Trending
   h += `<section id="h-quick">
     <h2 class="sec">
-      <span class="sec__head">Quick Picks <span class="sec__tag">${ic('insta')}Reels Viral</span></span>
+      <span class="sec__head">Quick Picks</span>
     </h2>
     <div class="chips chips--scroll" role="tablist" aria-label="Viral categories">
       ${VIRAL_TABS.map(([id, label]) => `<button class="chip${viralCat === id ? ' on' : ''}" type="button" role="tab" aria-selected="${viralCat === id}" data-vcat="${id}">${E(label)}</button>`).join('')}
@@ -592,7 +607,7 @@ function searchDiscoveryHtml() {
   if (rec.length) {
     out += `<div class="sblock"><div class="sblock__h">Recent searches <button class="sec__act" type="button" data-clrsrch>Clear</button></div><div class="chips">${rec.map((q) => `<button class="chip" type="button" data-sq="${E(q)}">${ic('clock')}${E(q)}<span class="chip__x" data-rmsq="${E(q)}" aria-label="Remove">\u00d7</span></button>`).join('')}</div></div>`;
   }
-  out += `<div class="sblock"><div class="sblock__h">Trending on Reels &amp; India</div><div class="chips">${(CONFIG.trendingSearches || []).map((q) => `<button class="chip" type="button" data-sq="${E(q)}">${ic('fire')}${E(q)}</button>`).join('')}</div></div>`;
+  out += `<div class="sblock"><div class="sblock__h">Trending in India</div><div class="chips">${(CONFIG.trendingSearches || []).map((q) => `<button class="chip" type="button" data-sq="${E(q)}">${ic('fire')}${E(q)}</button>`).join('')}</div></div>`;
   return out + `<div class="sblock"><div class="sblock__h">Moods</div>${moodsHtml()}</div>`;
 }
 
@@ -764,7 +779,6 @@ function settings() {
   <div class="panelbox"><h2>Appearance</h2>${chips('theme', ['dark', 'light', 'system'], th)}</div>
   <div class="panelbox"><h2>Audio Quality</h2>${chips('quality', ['low', 'medium', 'high'], q)}<p class="muted">Low (96k) \u2022 Medium (160k) \u2022 High (320k). Clears cache immediately for the next song.</p></div>
   <div class="panelbox"><h2>Smart Playback</h2>
-    <div class="setrow"><div><b>Smart Autoplay Radio</b><p class="muted">Auto-queue songs matching your taste when queue ends</p></div><button class="chip${player.autoplay ? ' on' : ''}" type="button" data-toggleauto>${player.autoplay ? 'On' : 'Off'}</button></div>
     <div class="setrow"><div><b>Smooth Audio Transitions</b><p class="muted">Gentle fade-in / fade-out when switching or pausing tracks</p></div><button class="chip${player.crossfade ? ' on' : ''}" type="button" data-togglefade>${player.crossfade ? 'On' : 'Off'}</button></div>
     <p class="muted" style="margin-top:8px">Shortcuts: Space (play/pause), Left/Right arrows (seek 5s), / (search).</p>
   </div>
@@ -793,7 +807,6 @@ function profile() {
   <a class="devcard" href="#/developer"><span class="devcard__ph"><img src="assets/img/developer.webp" alt="" width="72" height="72"></span><span class="devcard__t"><b>About Developer</b><small>Anurag Haldhar \u00b7 Music \u2022 Code \u2022 Creativity</small></span><svg aria-hidden="true" style="transform:rotate(-90deg)"><use href="#i-down"/></svg></a>
   ${user ? '' : guestBox('Sign in to sync your library & taste.')}
   <div class="stats"><div><b>${likes.length}</b><span class="muted">Liked songs</span></div><div><b>${pls.length}</b><span class="muted">Playlists</span></div><div><b>${recent.length}</b><span class="muted">Recently played</span></div></div>
-  ${tops.length ? `<div class="panelbox"><h2>Your Taste DNA</h2><div class="chips" style="margin-top:8px">${tops.map((a) => `<button class="chip" type="button" data-sq="${E(a.name)}">${ic('spark')}${E(a.name)}</button>`).join('')}</div></div>` : ''}
   <div class="chips"><a class="chip" href="#/settings">${ic('gear')}Settings</a>${user ? '<button class="chip" type="button" data-logout>Log out</button>' : ''}</div>`);
 }
 

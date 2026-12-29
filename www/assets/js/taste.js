@@ -46,7 +46,41 @@ const addHeard = (t) => {
   try { localStorage.setItem(HEARD_KEY, JSON.stringify([key, ...readHeard().filter((k) => k !== key)].slice(0, 200))); } catch {}
 };
 
+// mood is guessed from words in the search or title, then from the artist
+const MOODS = {
+  sad: [/\b(sad|broken|dard|judaa?i|bewafa|alvida|heartbreak|bairan)\b/i, /faheem abdullah|b praak/i, ['sad hindi songs', 'broken heart songs hindi', 'judaai songs', 'sad punjabi songs']],
+  party: [/\b(party|dance|dj|club|nach\w*|gym|workout)\b/i, /karan aujla|honey singh|badshah|sidhu|diljit/i, ['party songs bollywood', 'punjabi party hits', 'dance hits 2026', 'gym workout punjabi']],
+  rap: [/\b(rap|hip ?hop|dhh|drill)\b/i, /seedhe maut|kr\$na|divine|hanumankind|mc stan/i, ['desi hip hop', 'hindi rap 2026', 'seedhe maut', 'kr$na']],
+  chill: [/\b(lofi|lo-fi|chill|slowed|night|sleep|study)\b/i, /talwiinder|the weeknd|cigarettes after sex|yung kai/i, ['lofi hindi', 'late night chill songs', 'slowed reverb hindi', 'indie chill india']],
+  romantic: [/\b(love|ishq|pyaa?r|mohabbat|romantic|dil|sahiba)\b/i, /arijit|anuv jain|aditya rikhari|kushagra|navjot|shreya/i, ['romantic hindi songs', 'indie love songs hindi', 'soft romantic acoustic hindi', 'new love songs 2026']],
+};
+export function moodOf(search, track) {
+  const names = Object.keys(MOODS);
+  const text = track ? `${track.title} ${track.album || ''}` : '';
+  return names.find((m) => MOODS[m][0].test(search || '')) || names.find((m) => MOODS[m][0].test(text))
+    || names.find((m) => MOODS[m][1].test(`${search || ''} ${track?.group || ''}`)) || null;
+}
+
+const LISTEN_KEY = 'ms.listened.v1';
+const readListens = () => { try { return JSON.parse(localStorage.getItem(LISTEN_KEY)) || []; } catch { return []; } };
+// newest listens count most
+function fromHistory() {
+  const moods = {}, artists = {};
+  readListens().slice(0, 15).forEach((x, i) => {
+    const w = 0.85 ** i;
+    if (x.m) moods[x.m] = (moods[x.m] || 0) + w;
+    if (x.a) artists[x.a] = (artists[x.a] || 0) + w;
+  });
+  const rank = (o) => Object.keys(o).sort((p, q) => o[q] - o[p]);
+  return { mood: rank(moods)[0] || null, artists: rank(artists).slice(0, 3) };
+}
+
 export class TasteEngine {
+  recordListen(track) {
+    const item = { m: moodOf('', track), a: splitArtists(track.group)[0] || '' };
+    try { localStorage.setItem(LISTEN_KEY, JSON.stringify([item, ...readListens()].slice(0, 40))); } catch {}
+  }
+
   constructor({ onSync } = {}) {
     this.data = loadJson(TASTE_KEY, defaultTaste());
     if (!this.data || typeof this.data !== 'object') this.data = defaultTaste();
@@ -198,12 +232,15 @@ export class TasteEngine {
   /**
    * Fresh mix every time: your taste + a random trend, skipping songs heard lately.
    */
-  async buildRecommendations(currentTrack, { searchAll, excludeSrcs = new Set(), limit = 15, fallbackQueries = [] } = {}) {
+  async buildRecommendations(currentTrack, { searchAll, excludeSrcs = new Set(), limit = 15, fallbackQueries = [], search = '' } = {}) {
     const pick = (list, n) => [...list].sort(() => Math.random() - 0.5).slice(0, n);
     const artists = currentTrack ? splitArtists(currentTrack.group).slice(0, 1) : [];
     const mine = this.topArtists(8).map((a) => a.name);
     const trends = [...fallbackQueries, 'trending songs india 2026', 'new hindi songs 2026', 'new punjabi songs 2026', 'viral reels songs'];
-    const queries = [...new Set([...artists, ...pick(mine, 2), ...pick(trends, 2)])];
+    const past = fromHistory();
+    const mood = moodOf(search, currentTrack) || past.mood;
+    const queries = [...new Set([...artists, ...pick(past.artists, 1),
+      ...(mood ? pick(MOODS[mood][2], 2) : [...pick(mine, 1), ...pick(trends, 2)])])];
     const results = await Promise.all(queries.map((q) => searchAll('songs', q).catch(() => [])));
 
     const heard = new Set(readHeard());
