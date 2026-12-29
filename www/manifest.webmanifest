@@ -1,7 +1,7 @@
 {
   "name": "MusiShine",
   "short_name": "MusiShine",
-  "description": "A free music streaming platform",
+  "description": "Free music streaming with trending charts, Instagram viral quick picks, real-time search & smart taste radio",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
@@ -15,5 +15,10 @@
     { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "assets/icons/monochrome-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" },
     { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Trending Charts", "short_name": "Charts", "url": "/#/charts" },
+    { "name": "Search Music", "short_name": "Search", "url": "/#/search" },
+    { "name": "Liked Songs", "short_name": "Liked", "url": "/#/liked" }
   ]
 }
