@@ -1,0 +1,44 @@
+/* Polish layer: remove this <link> and polish.js to undo */
+*{scrollbar-width:thin;scrollbar-color:var(--surf2) transparent}
+::selection{background:#F9A8D4;color:#29243B}
+.card__play{transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.card__play:hover,.play:hover{transform:scale(1.08)!important}
+.play:active,.ctl:active,.like:active{transform:scale(.88)!important}
+.row:hover{background:var(--surf2)}
+@media(hover:none){.card__play{opacity:1;transform:none;width:34px;height:34px}}
+.card.cur b{color:var(--v)}
+.card.cur .card__img{box-shadow:0 0 0 3px var(--p)}
+/* kitty on the player */
+.player{overflow:visible}
+@media(min-width:761px){.player{position:relative;z-index:5}}
+.kitty{position:absolute;right:28px;top:-33px;width:52px;height:36px;pointer-events:none;overflow:visible}
+.kitty .awake{display:none}
+.is-on .kitty{animation:bop .6s ease-in-out infinite alternate;transform-origin:50% 100%}
+.is-on .kitty .awake{display:block}.is-on .kitty .sleep{display:none}
+@keyframes bop{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+/* vinyl mode: tap the cover */
+.np__art{cursor:pointer;transition:border-radius .4s,opacity .3s}
+.np.vinyl .np__art{border-radius:50%;animation:spin 12s linear infinite paused;
+ -webkit-mask:radial-gradient(circle,transparent 4%,#000 4.5%);mask:radial-gradient(circle,transparent 4%,#000 4.5%);
+ border:12px solid #17131f}
+.np.vinyl.is-playing .np__art{animation-play-state:running}
+.np.vinyl .np__artwrap::before{border-radius:50%}
+@keyframes spin{to{rotate:360deg}}
+.pop{position:fixed;z-index:10000;pointer-events:none;color:#EC6FB0;font-size:18px;animation:pop .8s ease-out forwards}
+@keyframes pop{to{translate:var(--x) var(--y);scale:1.5;opacity:0}}
+@media(prefers-reduced-motion:reduce){.kitty,.np__art{animation:none!important}.pop{display:none}}
+/* synced lyrics */
+.lyr[open]{display:flex;flex-direction:column;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:0;background:linear-gradient(160deg,#4c3a8f,#8a3f74);color:#fff}
+.lyr header,.lyr footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px}
+.lyr header{padding-top:calc(14px + env(safe-area-inset-top))}
+.lyr footer{justify-content:center;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.lyr header small{display:block;opacity:.75}
+.lyr .chip{color:#fff;background:rgba(255,255,255,.16);border:0}
+.lyr:not(.synced) [data-off]{display:none}
+.lyr__body{position:relative;flex:1;overflow-y:auto;padding:12px 22px;scrollbar-width:none;font:700 clamp(22px,5.5vw,34px)/1.35 var(--head);
+ -webkit-mask:linear-gradient(transparent,#000 9%,#000 88%,transparent);mask:linear-gradient(transparent,#000 9%,#000 88%,transparent)}
+.synced .lyr__body{padding-bottom:50dvh}
+.lyr__body p{white-space:pre-wrap;max-width:720px;margin:auto;line-height:1.8}
+.lyr__line{display:block;width:100%;max-width:720px;margin:0 auto;padding:9px 0;text-align:left;font:inherit;color:#fff;opacity:.38;transform-origin:left;transform:scale(.96);transition:opacity .3s,transform .3s}
+.lyr__line.past{opacity:.6}
+.lyr__line.on{opacity:1;transform:none;text-shadow:0 0 22px rgba(249,168,212,.7)}
