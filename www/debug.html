@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stream test</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;background:#0b0f19;color:#e8ecf4;margin:0;padding:16px}pre{white-space:pre-wrap;word-break:break-word;background:#141a2a;padding:12px;border-radius:10px}button{font:inherit;padding:10px 18px;border-radius:10px;border:0;background:#f2b35e}</style>
+<h2>Stream test</h2><button id="go">Run test</button><pre id="out">Tap "Run test", wait ~15 seconds, then send a screenshot.</pre>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script type="module">
+import { CONFIG } from './assets/js/config.js?v=12';
+const out = document.getElementById('out');
+const log = (s) => { out.textContent += '\n' + s; };
+async function probe(name, url) {
+  try { const r = await fetch(url); log(`${name}: HTTP ${r.status} ${r.ok ? 'OK' : 'FAIL'}`); return r; }
+  catch (e) { log(`${name}: BLOCKED (${e.message}) -> CORS or network`); return null; }
+}
+document.getElementById('go').onclick = async () => {
+  out.textContent = 'Running...';
+  const base = CONFIG.apiBase.replace(/\/+$/, '');
+  log('API: ' + base);
+  log('hls.js ready: ' + !!(window.Hls && Hls.isSupported()));
+  const r = await probe('1) API stream link', `${base}/stream/69850064?quality=high`);
+  if (!r || !r.ok) return;
+  let d = await r.json(); d = d.data !== undefined ? d.data : d;
+  log(`   pieces: ${(d.segments || []).length}, format: ${d.format}`);
+  const m = await probe('2) CDN master playlist', d.hlsUrl);
+  if (m && m.ok) log('   starts with: ' + (await m.text()).slice(0, 40).replace(/\n/g, ' '));
+  if (d.segments && d.segments[0]) await probe('3) first audio piece', d.segments[0].url);
+  await new Promise((res) => {
+    let end = false;
+    const a = new Audio(), h = new Hls();
+    const done = (t) => { if (end) return; end = true; log('4) hls.js play: ' + t); h.destroy(); a.pause(); res(); };
+    h.on(Hls.Events.ERROR, (_e, x) => x.fatal && done(`FAIL ${x.type}/${x.details}`));
+    h.on(Hls.Events.MANIFEST_PARSED, () => a.play().catch((e) => done('blocked ' + e.name)));
+    a.addEventListener('timeupdate', () => a.currentTime > 1 && done('OK, audio plays'));
+    setTimeout(() => done('TIMEOUT, nothing played in 12s'), 12000);
+    h.loadSource(d.hlsUrl); h.attachMedia(a);
+  });
+  log('Done.');
+};
+</script>
