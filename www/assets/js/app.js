@@ -691,7 +691,7 @@ async function search(q) {
         runLiveSearch(cleanQ, LS.get('sk', 'songs'), token);
       }, CONFIG.searchDebounceMs || 260);
     });
-    if (!q) bq.focus();
+    if (!q && matchMedia('(pointer: fine)').matches) bq.focus(); // on phones the keyboard waits for a tap
   }
   if (bc) bc.addEventListener('click', () => {
     if (bq) { bq.value = ''; bq.focus(); }
