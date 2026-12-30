@@ -81,3 +81,15 @@ html,body{overscroll-behavior:none}
 /* plain background: no pattern, so nothing appears to move */
 :root[data-theme=light],:root[data-theme=light] body{background:#FFF3F7}
 :root[data-theme=light] body::before{display:none}
+/* vinyl record: grooves and shine stay still, label and stars spin */
+.np.vinyl .np__artwrap{border-radius:50%;box-shadow:0 22px 45px -18px #000a;
+ background:conic-gradient(from 20deg,transparent 0 35deg,#ffffff38 50deg,transparent 70deg 215deg,#ffffff38 230deg,transparent 250deg),repeating-radial-gradient(circle,#0c0b0e 0 2px,#26242a 3px,#0c0b0e 5px)}
+.np.vinyl .np__artwrap::before{display:none}
+.np.vinyl .np__art{position:absolute;left:29%;top:29%;width:42%;height:42%;border:7px solid #84292C!important;box-shadow:0 0 0 3px #000;rotate:0deg;
+ -webkit-mask:radial-gradient(circle,transparent 0 6px,#000 7px);mask:radial-gradient(circle,transparent 0 6px,#000 7px)}
+.np.vinyl .np__artwrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpolygon%20points%3D%2723.0%2C17.0%2026.4%2C25.3%2035.4%2C26.0%2028.6%2C31.8%2030.6%2C40.5%2023.0%2C35.9%2015.4%2C40.5%2017.4%2C31.8%2010.6%2C26.0%2019.6%2C25.3%27%20fill%3D%27%23C9304A%27%20stroke%3D%27%23E9E4EC%27%20stroke-width%3D%271.4%27%20stroke-linejoin%3D%27round%27/%3E%3Cpolygon%20points%3D%2723.0%2C17.0%2026.4%2C25.3%2035.4%2C26.0%2028.6%2C31.8%2030.6%2C40.5%2023.0%2C35.9%2015.4%2C40.5%2017.4%2C31.8%2010.6%2C26.0%2019.6%2C25.3%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%27.4%201.6%27/%3E%3Cpolygon%20points%3D%2717.0%2C51.0%2018.9%2C55.5%2023.7%2C55.8%2020.0%2C59.0%2021.1%2C63.7%2017.0%2C61.1%2012.9%2C63.7%2014.0%2C59.0%2010.3%2C55.8%2015.1%2C55.5%27%20fill%3D%27%23C9304A%27%20stroke%3D%27%23E9E4EC%27%20stroke-width%3D%271.4%27%20stroke-linejoin%3D%27round%27/%3E%3Cpolygon%20points%3D%2717.0%2C51.0%2018.9%2C55.5%2023.7%2C55.8%2020.0%2C59.0%2021.1%2C63.7%2017.0%2C61.1%2012.9%2C63.7%2014.0%2C59.0%2010.3%2C55.8%2015.1%2C55.5%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%27.4%201.6%27/%3E%3C/svg%3E") center/100% 100% no-repeat;animation:spin 12s linear infinite paused}
+.np.vinyl.is-playing .np__artwrap::after{animation-play-state:running}
+@media(prefers-reduced-motion:reduce){.np.vinyl .np__artwrap::after{animation:none}}
+/* full artwork inside the grooved rim */
+.np.vinyl .np__art{left:6%;top:6%;width:88%;height:88%;border:3px solid #000!important;box-shadow:none;
+ -webkit-mask:radial-gradient(circle,transparent 0 10px,#000 11px);mask:radial-gradient(circle,transparent 0 10px,#000 11px)}
