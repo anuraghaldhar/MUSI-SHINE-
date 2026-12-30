@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js?v=33';
 import { $, fmtTime, escapeHtml as E } from './utils.js?v=14';
 import { loadLibrary, fetchInstaViral, searchAll, openEntity, warmUp, clearUrlCache } from './library.js?v=33';
-import { Player } from './player.js?v=41';
+import { Player } from './player.js?v=43';
 import { Boost } from './boost.js?v=14';
 import { TasteEngine } from './taste.js?v=33';
 import * as auth from './auth.js?v=14';

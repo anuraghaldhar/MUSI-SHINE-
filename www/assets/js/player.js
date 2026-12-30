@@ -15,6 +15,7 @@ export class Player extends EventTarget {
     this.audio = audio;
     this.audio.preload = 'metadata';
 
+    this._watchVisibility();
     this.tracks = [];
     this.currentTrack = null;
     this.index = -1;
@@ -181,7 +182,7 @@ export class Player extends EventTarget {
   /* ---------------- smooth fade helper ---------------- */
   _fadeTo(target, ms, done) {
     cancelAnimationFrame(this._fadeRaf);
-    if (!this.crossfade || ms <= 0 || this.audio.muted) {
+    if (!this.crossfade || ms <= 0 || this.audio.muted || document.hidden) {
       this.audio.volume = Math.min(Math.max(target, 0), 1);
       if (done) done();
       return;
@@ -199,6 +200,14 @@ export class Player extends EventTarget {
       }
     };
     this._fadeRaf = requestAnimationFrame(step);
+  }
+
+  _watchVisibility() {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden || this.audio.paused) return;
+      cancelAnimationFrame(this._fadeRaf);
+      this.audio.volume = this.targetVol;
+    });
   }
 
   /* ---------------- transport ---------------- */
@@ -469,7 +478,7 @@ export class Player extends EventTarget {
   _play() {
     this.intent = true;
     if (!this._ready) return;
-    if (this.crossfade && !this.audio.muted) this.audio.volume = 0.05;
+    if (this.crossfade && !this.audio.muted && !document.hidden) this.audio.volume = 0.05;
     const p = this.audio.play();
     if (p && p.then) {
       p.then(() => {
