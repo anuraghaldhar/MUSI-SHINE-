@@ -57,6 +57,10 @@ function pickUrl(list) {
   return (hit && hit.url) || '';
 }
 
+const COMPILATION = /\b(trending|hits|best of|love songs|songs of|mashup|collection|classics|essentials|playlist|jukebox|top \d+|vol\.? ?\d+|special|forever)\b/i;
+const isCompilation = (raw) => COMPILATION.test(clean((raw.album && (raw.album.name || raw.album.title)) || (typeof raw.album === 'string' ? raw.album : '')));
+const originalsFirst = (list) => [...list].sort((a, b) => (a.compilation ? 1 : 0) - (b.compilation ? 1 : 0));
+
 function mapTrack(raw, extra = {}) {
   if (!raw) return null;
   const trackId = String(raw.id || '').trim();
@@ -73,6 +77,7 @@ function mapTrack(raw, extra = {}) {
     title: clean(raw.name || raw.title || 'Untitled'),
     group: clean(artists),
     artwork: bestImage(raw.image),
+    compilation: isCompilation(raw),
     duration: Number.isFinite(dur) && dur > 0 ? dur : 0,
     ...extra,
   };
@@ -213,7 +218,8 @@ export async function fetchInstaViral(category = 'all') {
   const seeds = shuffle(list).slice(0, 14);
   const [query] = shuffle(pools[category] || Object.values(pools).flat());
   const found = await Promise.all([
-    ...seeds.map((q) => api('/search/songs', { query: q, limit: 1 }, 9000).then(listFrom).catch(() => [])),
+    ...seeds.map((q) => api('/search/songs', { query: q, limit: 5 }, 9000).then(listFrom)
+      .then((l) => [l.find((x) => !isCompilation(x)) || l[0]].filter(Boolean)).catch(() => [])),
     api('/search/songs', { query, limit: 8 }, 9000).then(listFrom).catch(() => []),
   ]);
 
@@ -260,7 +266,12 @@ async function fetchKind(kind, query, bust, signal) {
 }
 
 /** kind = 'songs' | 'artists' | 'playlists' | 'albums' */
-export async function searchAll(kind, query, { fresh = false, signal = null } = {}) {
+export async function searchAll(kind, query, options) {
+  const list = await searchRaw(kind, query, options);
+  return kind === 'songs' ? originalsFirst(list) : list;
+}
+
+async function searchRaw(kind, query, { fresh = false, signal = null } = {}) {
   const q = String(query || '').trim();
   if (!q) return [];
   const key = `${kind}:${q.toLowerCase()}`;

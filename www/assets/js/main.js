@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js?v=33';
 import { $, fmtTime, prefersReducedMotion } from './utils.js?v=12';
-import { loadLibrary, searchAll, openEntity, warmUp } from './library.js?v=33';
-import { Player } from './player.js?v=43';
+import { loadLibrary, searchAll, openEntity, warmUp } from './library.js?v=44';
+import { Player } from './player.js?v=44';
 import { Boost } from './boost.js?v=12';
 import { Horn } from './horn.js?v=12';
 import { TrackList } from './tracklist.js?v=13';
