@@ -51,12 +51,42 @@ export class Player extends EventTarget {
     if (!this.currentTrack && this.tracks.length) this.load(0, { play: false });
   }
 
+  // one name per song, so other uploads or versions count as the same song
+  _songKey(t) {
+    return String(t.title || t.src).toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').split(' - ')[0].trim();
+  }
+
+  // rolling queue: drop repeats, then played songs from the front, then extra suggestions from the end
+  trim(max = 10) {
+    if (this.index < 0) return;
+    const before = this.tracks.length;
+    const seen = new Set([this._songKey(this.tracks[this.index])]);
+    let list = this.tracks.filter((t, i) => {
+      if (i <= this.index) return true;
+      const key = this._songKey(t);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    const drop = Math.min(Math.max(0, list.length - max), Math.max(0, this.index - 1));
+    list = list.slice(drop);
+    const index = this.index - drop;
+    for (let i = list.length - 1; i > index && list.length > max; i--) if (list[i].autoQueued) list.splice(i, 1);
+    if (list.length === before) return;
+    this.tracks = list;
+    this.index = index;
+    this._rebuildOrder();
+    this._emit('tracks');
+  }
+
   appendTracks(newTracks) {
     if (!Array.isArray(newTracks) || !newTracks.length) return 0;
     const seen = new Set(this.tracks.map((t) => t.src));
+    const names = new Set(this.tracks.map((t) => this._songKey(t)));
     let added = 0;
     for (const t of newTracks) {
-      if (!t || !t.src || seen.has(t.src)) continue;
+      if (!t || !t.src || seen.has(t.src) || names.has(this._songKey(t))) continue;
+      names.add(this._songKey(t));
       seen.add(t.src);
       const newIdx = this.tracks.length;
       this.tracks.push(t);

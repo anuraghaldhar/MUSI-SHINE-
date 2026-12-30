@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js?v=33';
 import { $, fmtTime, escapeHtml as E } from './utils.js?v=14';
 import { loadLibrary, fetchInstaViral, searchAll, openEntity, warmUp, clearUrlCache } from './library.js?v=33';
-import { Player } from './player.js?v=33';
+import { Player } from './player.js?v=41';
 import { Boost } from './boost.js?v=14';
 import { TasteEngine } from './taste.js?v=33';
 import * as auth from './auth.js?v=14';
@@ -274,6 +274,18 @@ player.addEventListener('trackerror', (e) => toast(`Can\u2019t play \u201c${e.de
 player.addEventListener('completed', (e) => taste.recordComplete(e.detail));
 player.addEventListener('skip', (e) => {
   if (e.detail) taste.recordSkip(e.detail.track, e.detail.elapsed, e.detail.duration);
+});
+// keep about 10 songs: old ones leave from the front, new ones join at the end
+player.addEventListener('track', () => {
+  if (!player.autoplay || !player.current) return;
+  setTimeout(async () => {
+    player.trim(10);
+    if (player.tracks.length - 1 - player.index <= 4) {
+      await fillAutoplayQueue(player.current);
+      player.trim(10);
+    }
+    if (currentRouteKey() === 'queue') queuePage();
+  }, 300);
 });
 player.addEventListener('nearend', (e) => fillAutoplayQueue(e.detail, { playNow: false }));
 player.addEventListener('needautoplay', (e) => fillAutoplayQueue(e.detail, { playNow: true, notify: true }));
@@ -691,7 +703,7 @@ async function search(q) {
         runLiveSearch(cleanQ, LS.get('sk', 'songs'), token);
       }, CONFIG.searchDebounceMs || 260);
     });
-    if (!q && matchMedia('(pointer: fine)').matches) bq.focus(); // on phones the keyboard waits for a tap
+    if (!q) bq.focus();
   }
   if (bc) bc.addEventListener('click', () => {
     if (bq) { bq.value = ''; bq.focus(); }

@@ -81,11 +81,3 @@ html,body{overscroll-behavior:none}
 /* plain background: no pattern, so nothing appears to move */
 :root[data-theme=light],:root[data-theme=light] body{background:#FFF3F7}
 :root[data-theme=light] body::before{display:none}
-/* smoother motion */
-.view>*{animation:soft-in .22s ease-out both!important;animation-delay:0s!important}
-@keyframes soft-in{from{opacity:0}}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:ease-out}
-.tabs a,.chip,.card,.play{transition:background-color .2s,color .2s,transform .2s}
-@media(max-width:760px){.player,.tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
-.view{-webkit-overflow-scrolling:touch}
-@media(prefers-reduced-motion:reduce){.view>*{animation:none!important}}
