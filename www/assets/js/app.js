@@ -796,7 +796,7 @@ function developer() {
   put(`<a class="chip" href="#/profile" style="margin-top:8px">\u2039 Profile</a><h1 class="pg" style="margin-top:14px">About Developer</h1>
   <div class="panelbox"><div class="devhero"><span class="devhero__ring"><img src="assets/img/developer.webp" alt="Anurag Haldhar" width="160" height="160"></span></div><h2 style="font-size:24px;text-align:center">Anurag Haldhar</h2><p class="muted" style="text-align:center">Music \u2022 Code \u2022 Creativity</p><p style="margin:12px 0">Hi, I\u2019m Anurag, a developer and music creator who enjoys building technology projects, creating music, writing, and exploring new ideas.</p>
   <div class="skills">${['Web Development', 'JavaScript', 'API Integration', 'Linux', 'Git & GitHub', 'Cloud & DevOps', 'UI/UX', 'Music Production', 'Audio Editing', 'Mixing & Mastering'].map((s) => `<span class="chip">${E(s)}</span>`).join('')}</div>
-  <div class="socials"><a href="https://github.com/Morningstaronu" target="_blank" rel="noopener noreferrer" aria-label="GitHub">${ic('github')}</a><a href="https://www.instagram.com/onu._raag" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${ic('insta')}</a><a href="https://youtube.com/@onuraag" target="_blank" rel="noopener noreferrer" aria-label="YouTube">${ic('yt')}</a></div></div>`);
+  <div class="socials"><a href="https://github.com/anuraghaldhar" target="_blank" rel="noopener noreferrer" aria-label="GitHub">${ic('github')}</a><a href="https://www.instagram.com/anuraag_haldhar" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${ic('insta')}</a><a href="https://youtube.com/@onuraag" target="_blank" rel="noopener noreferrer" aria-label="YouTube">${ic('yt')}</a></div></div>`);
 }
 
 function profile() {
